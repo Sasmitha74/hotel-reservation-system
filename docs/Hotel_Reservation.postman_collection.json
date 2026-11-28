@@ -1,0 +1,647 @@
+{
+  "info": {
+    "name": "Hotel Reservation System \u2013 API Tests",
+    "description": "Run in order on a local development database. Creates unique sample records; cancelled history is retained.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:3000/api"
+    },
+    {
+      "key": "run_id",
+      "value": ""
+    },
+    {
+      "key": "room_id",
+      "value": ""
+    },
+    {
+      "key": "customer_id",
+      "value": ""
+    },
+    {
+      "key": "reservation_id",
+      "value": ""
+    },
+    {
+      "key": "spare_room_id",
+      "value": ""
+    },
+    {
+      "key": "spare_customer_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"run_id\", Date.now().toString(36));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Create room",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rooms",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_number\": \"P-{{run_id}}\",\n  \"room_type\": \"Deluxe\",\n  \"price\": 15000,\n  \"status\": \"AVAILABLE\",\n  \"branch\": \"Postman Test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"room_id\", pm.response.json().room_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 List rooms",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/rooms"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Get room",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/rooms/{{room_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Update room",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rooms/{{room_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_number\": \"P-{{run_id}}\",\n  \"room_type\": \"Deluxe\",\n  \"price\": 16000,\n  \"status\": \"AVAILABLE\",\n  \"branch\": \"Postman Test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Create customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Customer\",\n  \"email\": \"p-{{run_id}}@example.com\",\n  \"phone\": \"0770000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"customer_id\", pm.response.json().customer_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 List customers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/customers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Get customer",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/customers/{{customer_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Update customer",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/customers/{{customer_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated Customer\",\n  \"email\": \"p-{{run_id}}@example.com\",\n  \"phone\": \"0770000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Available rooms",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/rooms/available?check_in=2030-01-01&check_out=2030-01-05"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Test room is available\", () => pm.expect(pm.response.json().some(r => String(r.room_id) === pm.collectionVariables.get(\"room_id\").toString())).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Create reservation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"customer_id\": \"{{customer_id}}\",\n  \"check_in\": \"2030-01-01\",\n  \"check_out\": \"2030-01-05\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"reservation_id\", pm.response.json().reservation_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 List reservations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/reservations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Get reservation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/reservations/{{reservation_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Booking conflict",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"customer_id\": \"{{customer_id}}\",\n  \"check_in\": \"2030-01-01\",\n  \"check_out\": \"2030-01-05\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Invalid dates",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_id\": \"{{room_id}}\",\n  \"customer_id\": \"{{customer_id}}\",\n  \"check_in\": \"2030-01-01\",\n  \"check_out\": \"2030-01-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Update reservation",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/reservations/{{reservation_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"check_in\": \"2030-01-02\",\n  \"check_out\": \"2030-01-05\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Cancel reservation",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/reservations/{{reservation_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Cancelled\", () => pm.expect(pm.response.json().status).to.eql(\"CANCELLED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Verify availability after cancellation",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/rooms/available?check_in=2030-01-01&check_out=2030-01-05"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Test room is available again\", () => pm.expect(pm.response.json().some(r => String(r.room_id) === pm.collectionVariables.get(\"room_id\").toString())).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Create spare room",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rooms",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_number\": \"D-{{run_id}}\",\n  \"room_type\": \"Deluxe\",\n  \"price\": 15000,\n  \"status\": \"AVAILABLE\",\n  \"branch\": \"Postman Test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"spare_room_id\", pm.response.json().room_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Delete spare room",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/rooms/{{spare_room_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Create spare customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Customer\",\n  \"email\": \"d-{{run_id}}@example.com\",\n  \"phone\": \"0770000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"spare_customer_id\", pm.response.json().customer_id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Delete spare customer",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/customers/{{spare_customer_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Negative price",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/rooms",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_number\": \"P-{{run_id}}\",\n  \"room_type\": \"Deluxe\",\n  \"price\": -1,\n  \"status\": \"AVAILABLE\",\n  \"branch\": \"Postman Test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

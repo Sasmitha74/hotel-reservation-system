@@ -1,0 +1,21 @@
+{
+  "name": "hotel-reservation-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SEN4303 hotel reservation REST API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/validation.test.js",
+    "test:api": "node tests/api-test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "mysql2": "^3.14.0"
+  }
+}
